@@ -48,7 +48,7 @@ def discover(root: Path, entry: str | None = None, fls: str | None = None) -> di
                   dependencies=[], bibliography_files=[], macro_files=[], macro_definitions=[],
                   command_candidates=[], graphics=[], document_class=None, engine=None,
                   bibliography_backend=None, build_metadata=[], limitations=[], recorder_status='not_used')
-    for name in ('Makefile', 'makefile', '.latexmkrc', 'latexmkrc', '.scientific-writing.json'):
+    for name in ('Makefile', 'makefile', '.latexmkrc', 'latexmkrc'):
         if (root / name).is_file():
             report['build_metadata'].append(name)
     report['limitations'].append('Static scan does not expand macros, conditionals, includeonly, or TeX search paths; confirm active files and command semantics.')

@@ -249,21 +249,9 @@ def doctor(repo_root: Path, source_root: Path | None = None) -> tuple[list[str],
     # Check literal bundled-resource and supporting-tool references, not manuscript placeholders.
     for skill in (agents_root / 'skills').glob('*/SKILL.md'):
         for rel in re.findall(r'`((?:references/|scripts/latex_|\.agents/(?:skills/|agents/|HARNESS\.md|latex-safe-editing\.md))[^`\s]*)`', skill.read_text()):
-            if rel == '.agents/agents/paper-implementation-checker.md' and not (repo_root / rel).exists():
-                continue  # Intentionally optional in plugin installs.
             target = skill.parent / rel if rel.startswith('references/') else repo_root / rel
             if not target.exists():
                 errors.append(f'broken referenced path {rel} in {skill.relative_to(repo_root)}')
-    templates = repo_root / 'plugins/scientific-writing/assets/templates/root'
-    if templates.is_dir():
-        canonical = list((source_root / '.agents').rglob('*.md')) + [source_root / 'scripts' / n for n in SUPPORT_SCRIPTS]
-        canonical += [source_root / name for name in ('AGENTS.md', 'CLAUDE.md')]
-        for path in canonical:
-            if '.agents/plugins' in path.as_posix():
-                continue
-            template = templates / (path.relative_to(source_root).as_posix() + '.tmpl')
-            if not template.is_file() or template.read_bytes() != path.read_bytes():
-                errors.append(f'inconsistent template {template.relative_to(repo_root)}')
     for rel in [Path(".agents") / name for name in (*SHARED_FILES, *AGENT_DIRS, "context")]:
         if (repo_root / rel).exists():
             checks.append(f"OK {rel}")

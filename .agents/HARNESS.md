@@ -13,7 +13,7 @@ Avoid duplicated divergent definitions. When workflow policy changes, update `.a
 
 ## Adapter Rules
 
-- Preserve harness-specific settings, plugin metadata, marketplace manifests, trust files, and model configuration.
+- Preserve harness-specific settings, trust files, and model configuration.
 - Prefer generated mirrors from `.agents/agents` and `.agents/skills` into harness-specific directories when a harness requires those paths.
 - Do not hand-edit generated mirrors. Update `.agents/` first, then regenerate adapters.
 - Do not use symlinks for repositories synchronized with Overleaf.
@@ -29,9 +29,8 @@ Avoid duplicated divergent definitions. When workflow policy changes, update `.a
 - Current Codex discovers `.agents/skills/` directly. The `.codex/` mirrors are
   retained for compatibility, not as a separate source of instructions.
 - Claude Code uses generated `.claude/skills/` directories; invoke `/paper-build`,
-  `/latex-structure-audit`, or `/pdf-layout-review`. The existing setup plugin
-  installs those project skills; plugin-namespaced setup remains separate.
-  Preserve plugin metadata and existing LSP settings.
+  `/latex-structure-audit`, or `/pdf-layout-review`. The installer generates
+  these project skills. Preserve existing harness and LSP settings.
 - A Markdown role under `.agents/agents/` is an instruction file, **not proof of
   an executable subagent**. Mirroring it does not guarantee registration. For
   every workflow that says use/invoke an agent: discover supported delegation,

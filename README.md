@@ -1,7 +1,7 @@
 # scientific-writing-agent
 
 Shared scientific-writing workflows for LaTeX manuscripts in Pi, Claude Code,
-and Codex. The canonical instructions live in `.agents/`; harness adapters are
+and Codex. The canonical instructions live in `.agents/`. Harness adapters are
 generated copies, not independent workflows.
 
 Drafting uses an author-approved passage contract, one primary draft, diagnostic
@@ -33,33 +33,6 @@ Do not edit it to bypass a conflict.
 Adapters use real files for Overleaf portability. Pi and current Codex discover
 `.agents/skills/` directly; no Pi skill mirror is needed. Reload or restart your
 harness after updates. Discovery can depend on version, trust, and resource settings.
-
-### Optional plugin installation
-
-The plugin is an alternative setup entry point, not a requirement for the workflows.
-In Claude Code:
-
-```text
-/plugin marketplace add https://github.com/Rezenders/scientific_writing_agent.git
-/plugin install scientific-writing@scientific-writing-agent
-```
-
-Invoke the installed plugin's `setup-paper-project` skill. The repository also
-includes Codex plugin metadata and a local marketplace registration under
-`.agents/plugins/marketplace.json`.
-
-The bundled setup script can be run directly from a checkout:
-
-```bash
-python3 plugins/scientific-writing/scripts/setup_paper_project.py --repo-root /path/to/paper
-```
-
-It uses `.scientific-writing.json` only for optional initial entry/build/PDF values
-and `implementation.enabled`. Paper facts belong in `.agents/context/`, not JSON.
-Existing context and root policies are seed-only and preserved on reruns; changing
-JSON does not regenerate them. Reusable workflows and adapters are refreshed.
-Legacy unused JSON fields are ignored. Disabling implementation support removes
-the generated implementation-checker role, not the implementation-related skills.
 
 ## Use
 
@@ -174,16 +147,15 @@ TeX parser. Layout findings apply only to pages actually viewed.
 
 ## Maintenance and verification
 
-Edit canonical `.agents/` instructions first, then regenerate adapters and plugin
-assets. Root policies and operational skills are executable instructions, not
-separate user guides. `README.md` is the user documentation.
+Edit canonical `.agents/` instructions first, then regenerate adapters. Root policies
+and operational skills are executable instructions, not separate user guides. `README.md` is the user documentation.
 
 ```bash
 python3 -m unittest discover -s tests -v
 python3 scripts/scientific_writing_agent.py doctor --repo-root .
 ```
 
-Doctor checks installed resources, supporting scripts, adapter content, literal
-workflow paths, and packaged-template consistency. It does not validate arbitrary
+Doctor checks installed resources, supporting scripts, adapter content,
+and literal workflow paths. It does not validate arbitrary
 Markdown links, manuscript placeholders, or model review quality. Unavailable
 optional tools and interactive harness behavior must be reported separately.

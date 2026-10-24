@@ -6,4 +6,4 @@ LaTeX-safe editing procedure for protected constructs:
 @AGENTS.md
 
 Harness execution conventions are in `.agents/HARNESS.md`. Preserve Claude
-settings and plugin metadata; do not hand-edit generated workflow mirrors.
+settings; do not hand-edit generated workflow mirrors.

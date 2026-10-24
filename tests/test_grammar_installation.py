@@ -1,7 +1,7 @@
 """Exercise real installation and regeneration, including nested skill resources."""
 import importlib.util
 import io
-from contextlib import redirect_stdout, redirect_stderr
+from contextlib import redirect_stdout
 from pathlib import Path
 import tempfile
 import unittest
@@ -21,7 +21,6 @@ def module(name, path):
 class GrammarInstallationTests(unittest.TestCase):
     def setUp(self):
         self.installer = module('installer', 'scripts/scientific_writing_agent.py')
-        self.plugin = module('plugin_setup', 'plugins/scientific-writing/scripts/setup_paper_project.py')
 
     def assert_resources(self, root):
         for name in ('SKILL.md', 'references/grammatical-patterns.md'):
@@ -60,30 +59,17 @@ class GrammarInstallationTests(unittest.TestCase):
             self.assertTrue((root / PREF).is_file())
             self.assertEqual((context / 'paper-model.md').read_text(), 'Project-specific build instructions.')
 
-    def test_plugin_regeneration_preserves_preferences_and_is_idempotent(self):
-        with tempfile.TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+    def test_update_is_idempotent(self):
+        with tempfile.TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()):
             root = Path(tmp)
-            args = ['--repo-root', str(root)]
-            self.assertEqual(self.plugin.main(args), 0)
-            self.assert_resources(root)
+            args = ['--repo-root', tmp]
+            self.assertEqual(self.installer.main(['install'] + args), 0)
             (root / PREF).write_text('Prefer direct verbs. Semicolons: avoid.\n')
-            self.assertEqual(self.plugin.main(args), 0)
+            self.assertEqual(self.installer.main(['update'] + args), 0)
             snapshot = {p.relative_to(root): p.read_bytes() for p in root.rglob('*') if p.is_file()}
-            self.assertEqual(self.plugin.main(args), 0)
+            self.assertEqual(self.installer.main(['update'] + args), 0)
             self.assertEqual(snapshot, {p.relative_to(root): p.read_bytes() for p in root.rglob('*') if p.is_file()})
             self.assert_resources(root)
-            self.assertEqual((root / PREF).read_text(), 'Prefer direct verbs. Semicolons: avoid.\n')
-            self.assertEqual((root / '.codex/context/style-preferences.md').read_bytes(), (root / PREF).read_bytes())
-
-    def test_changed_canonical_workflows_match_packaged_templates(self):
-        paths = [SKILL / 'SKILL.md', SKILL / 'references/grammatical-patterns.md', PREF,
-                 Path('.agents/context/manuscript-context.md'),
-                 Path('.agents/agents/prose-reviewer.md'), Path('.agents/agents/writer.md')]
-        paths += [Path(f'.agents/skills/{n}/SKILL.md') for n in ('write-to-intent', 'section-review', 'diff-review')]
-        for rel in paths:
-            with self.subTest(path=rel):
-                template = ROOT / 'plugins/scientific-writing/assets/templates/root' / (str(rel) + '.tmpl')
-                self.assertEqual((ROOT / rel).read_bytes(), template.read_bytes())
 
 
 if __name__ == '__main__':
