@@ -1,8 +1,17 @@
 # scientific-writing-agent
 
-A Claude Code and Codex configuration template for writing scientific papers in LaTeX. Drop it into any paper repository and get a multi-agent writing assistant that reviews, rewrites, and audits your manuscript. In proposal-first rewrite/edit workflows, it works without touching a file until you approve.
+A Pi, Claude Code, and Codex configuration template for writing scientific papers in LaTeX. Drop it into any paper repository and get a multi-agent writing assistant that reviews, rewrites, and audits your manuscript. In proposal-first rewrite/edit workflows, it works without touching a file until you approve.
 
 ---
+
+## LaTeX-aware workflows
+
+Use `paper-build` for configured compilation and JSON diagnostics,
+`latex-structure-audit` for read-only structural checks, and `pdf-layout-review`
+for optional rendered-page inspection. Project discovery and safe-editing checks
+support multi-file manuscripts without assuming a document class or TeX engine.
+See [LaTeX support](docs/latex-support.md) for tool requirements, CLI examples,
+Pi/Claude commands, limitations, and update instructions.
 
 ## Navigation
 
@@ -36,8 +45,10 @@ A Claude Code and Codex configuration template for writing scientific papers in 
 
 | Skill | When to use |
 |---|---|
+| `/latex-structure-audit` | Read-only incremental/full checks for labels, citations, dependencies, macros, and protected constructs. |
+| `/pdf-layout-review` | Optional rendered-page inspection for equations, figures, tables, and float placement. |
 | `/scientific-grammar-review` | Focused read-only grammar and syntax diagnosis, with optional educational explanations and structural proposals. |
-| `/section-review` | After rewriting a full section — runs scientific review + consistency audit in parallel and produces a unified report. |
+| `/section-review` | After rewriting a full section — runs scientific review + consistency audit using supported delegation or sequential role review and produces a unified report. |
 | `/write-to-intent` | When you want to write or substantially rewrite a passage toward a stated rhetorical goal. Proposes multiple directions, gets your approval, then drafts and refines. |
 | `/address-reviewer-comment` | When a reviewer (human or agent) targets a specific paragraph. Generates revision strategies, writes proposals, reviews them, and holds for your approval before touching the file. |
 | `/technical-paragraph-rewrite` | *(Optional)* When a paragraph describes implementation behavior and needs accuracy-verification + rewrite. Only useful with an associated codebase. |
@@ -219,13 +230,13 @@ Target: related_work.tex:45 (existing intro paragraph, lines 45–58)
 Context: related_work.tex:40–70
 ```
 
-After answering a few clarifying questions, you will be shown 2-3 approach directions. You pick one (or more), and the skill produces full draft proposals for your approval.
+Confirm the passage contract and, when needed, an argument plan. The skill produces one primary draft, presents diagnostic findings for human selection, and allows at most one controlled revision. Alternatives are reserved for an author-identified rhetorical choice.
 
 ---
 
 ### `/address-reviewer-comment`
 
-Responds to a reviewer comment targeting a specific paragraph. Generates revision strategies, produces full rewrites, reviews them in parallel, and holds for your approval.
+Responds to a reviewer comment targeting a specific paragraph. Establishes an author-controlled response contract, produces one revision proposal, and presents diagnostic findings for approval before one controlled revision. Review execution follows the portable delegation or sequential-role convention.
 
 **Writing/clarity comment:**
 ```
@@ -456,7 +467,7 @@ user states goal
   → writer proposes approach directions
   → user picks one
     → writer drafts full proposals
-      → scientific-paper-reviewer + consistency-auditor review in parallel
+      → scientific-paper-reviewer + consistency-auditor diagnostic review (delegated or sequential)
         → writer refines based on feedback
           → proposals presented to user for approval
             → user approves → file edited

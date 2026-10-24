@@ -5,6 +5,8 @@ description: Use when preparing a formal response letter for a journal or confer
 
 # Response to Reviewers
 
+For role execution and tool fallbacks, follow `.agents/HARNESS.md`; role files do not imply executable subagents.
+
 Full resubmission response workflow for journal/conference reviews.
 
 ## Workflow

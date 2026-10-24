@@ -5,6 +5,8 @@ description: Use when scientific manuscript prose contains broad, high-risk, or 
 
 # Scientific Claim Tightening
 
+For role execution and tool fallbacks, follow `.agents/HARNESS.md`; role files do not imply executable subagents.
+
 Read-only diagnostic workflow for finding and tightening overbroad scientific claims. Do not edit files in this skill.
 
 ## When To Use

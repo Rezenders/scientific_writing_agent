@@ -68,8 +68,8 @@ skills and mirrored into Claude/Codex adapter directories. Configure author choi
 in `.agents/context/style-preferences.md`; these are separate from grammatical
 rules. For example, change semicolons from `allowed` to `avoid` for proposed prose.
 The conservative installer and plugin setup seed this file only when missing;
-updates and regeneration preserve an existing copy. This exception does not change
-the plugin's ownership of other managed context files. Explicit task instructions
+updates and regeneration preserve an existing copy. All existing `.agents/context/`
+files and root policies are now preserved by plugin refresh too. Explicit task instructions
 and technical precision take precedence over preferences.
 
 Run `/scientific-grammar-review` (Codex: `$scientific-grammar-review`) with a target,
@@ -86,7 +86,7 @@ Record the project commands in `.agents/context/paper-model.md`:
 <OPTIONAL_DIFF_LINT_COMMAND>
 ```
 
-Typical examples:
+Examples only, when the project actually provides these targets:
 
 ```bash
 make pdf
@@ -122,4 +122,19 @@ The repo-local plugin script remains available for projects that want generated 
 python3 plugins/scientific-writing/scripts/setup_paper_project.py --repo-root .
 ```
 
-In plugin-first mode, edit `.scientific-writing.json` and templates under `plugins/scientific-writing/assets/templates/root/.agents/`; rerunning the plugin script rewrites managed outputs and regenerates adapter directories.
+Plugin refresh updates reusable workflows and regenerates adapters, preserving
+existing context and root policies. Edit paper facts in `.agents/context/`; JSON
+build settings seed `paper-model.md` only on first installation. Existing projects
+need not regenerate configuration. Add optional LaTeX fields from the current
+paper-model template as needed. Review local changes before updating reusable
+workflows, which are still replaced by the established update mechanism.
+
+## LaTeX tools and updates
+
+See [LaTeX support](docs/latex-support.md) for CLI examples and tool requirements.
+The installers supply `scripts/latex_diagnostics.py` and `scripts/latex_project_map.py`.
+Modified or unowned scripts are preserved with a warning; merge them manually,
+then rerun doctor. The `.agents/latex-tools.json` hash manifest tracks only these
+framework scripts, not manuscript state. Do not edit it to bypass a conflict.
+Pi discovers `.agents/skills` directly; no `.pi/skills` copy is generated. Reload
+skills after updates. Claude Code uses the generated `.claude/skills` mirrors.

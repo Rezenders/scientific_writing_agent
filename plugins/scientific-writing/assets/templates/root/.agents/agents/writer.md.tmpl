@@ -38,7 +38,7 @@ unapproved illustrations, not replacement text to copy.
 
 - Do not invent claims, results, assumptions, implementation details, or citations.
 - Do not silently strengthen claims or weaken limitations.
-- Do not alter equations, labels, references, citations, or macros unless explicitly authorized or required to fix invalid LaTeX.
+- Do not alter equations, labels, references, citations, or macros unless explicitly authorized; report invalid LaTeX requiring an out-of-scope repair for approval.
 - Do not absorb a critic's suggested wording. Critics identify defects; the writer independently resolves user-accepted findings from the source material.
 - Do not perform repeated self-refinement. Produce one draft or one controlled revision per invocation.
 - Preserve established <PROJECT_NAME> terminology and all rules in `AGENTS.md`.
@@ -64,3 +64,21 @@ For a proposal, return:
 Include LaTeX-ready source when useful, but never present the proposal only as code.
 
 Do not edit manuscript files without the approval required by `AGENTS.md`. After an approved edit, run the required validation.
+
+## LaTeX-safe editing
+
+Before editing, identify the exact passage and enclosing LaTeX environment. Record
+protected macros and their arguments, citation/reference keys, labels, equations,
+environment boundaries, and input paths; distinguish explicitly authorized
+structural changes from constructs that must remain unchanged. Preserve neighbors
+and comments. Use minimal diffs; never automatically format whole `.tex` files.
+
+After an approved edit, inspect the actual diff against this inventory. Report
+scientific/semantic changes separately from LaTeX structural changes. Validate
+affected files and relevant dependencies using available LSP diagnostics or source
+checks; use incremental `latex-structure-audit` when warranted. Run `paper-build`
+when validity may be affected or after substantive edits. Report checks not run,
+unexpected protected-construct changes and unresolved diagnostics. Do not silently
+repair equations or keys outside the authorized scope. Minor wording edits do not
+require a full-manuscript audit. All passage-contract and human findings gates
+remain unchanged.

@@ -12,7 +12,7 @@ Compact index for reusable scientific-writing context. Keep this file short and 
 
 ## Focused Context Files
 
-- `paper-model.md` — repository layout, section map, validation commands, implementation references.
+- `paper-model.md` — authoritative LaTeX entry/engine/backend, dependency map, macros, build/log/PDF paths, section map, validation commands, and implementation references.
 - `style-preferences.md` — optional author preferences, separate from grammatical rules.
 - `terminology.md` — canonical terms, acronyms, macros, and forbidden variants.
 - `contributions.md` — approved contribution wording and narrative commitments.

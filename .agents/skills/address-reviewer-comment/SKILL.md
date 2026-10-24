@@ -5,6 +5,8 @@ description: Analyze a reviewer comment on a scientific manuscript, define an au
 
 # Address Reviewer Comment
 
+For role execution and tool fallbacks, follow `.agents/HARNESS.md`; role files do not imply executable subagents.
+
 Follow `AGENTS.md`. Use this workflow for a reviewer comment targeting a passage or section.
 
 ## Inputs

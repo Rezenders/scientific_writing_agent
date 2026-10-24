@@ -5,6 +5,8 @@ description: Use after targeted manuscript edits to review only what changed. Sc
 
 # Diff Review
 
+For role execution and tool fallbacks, follow `.agents/HARNESS.md`; role files do not imply executable subagents.
+
 Targeted review of manuscript changes. Reviews only what changed in the diff, not the full section.
 
 ## Inputs
@@ -28,9 +30,24 @@ Use `.agents/agents/consistency-auditor.md` on each changed passage with context
 
 Use `.agents/agents/scientific-paper-reviewer.md` on each changed passage (before + after + context). Ask: does this change introduce new clarity issues, overclaiming, weakened precision, or broken context? Focus only on what changed.
 
-### Phase 4 — Report
+### Phase 4 — LaTeX Structural Diff
 
-Report: files and hunks reviewed, consistency findings, scientific findings, CLEAN / MINOR ISSUES / NEEDS ATTENTION verdict, and recommended actions.
+Identify enclosing environments and compare protected constructs in the actual
+before/after passage: macro names/arguments, citation/reference keys, labels,
+equations, delimiters, environment boundaries, input paths, and figure/table
+structure. Separate approved structural changes from unexpected modifications.
+For structural risks, use incremental `latex-structure-audit`, inspecting affected
+dependencies and reusing `paper-build` diagnostics. LSP checks supplement source
+inspection; compile when document validity may be affected. Minor wording changes
+do not require a full-manuscript audit or whole-file formatting.
+
+### Phase 5 — Report
+
+Report files/hunks reviewed; scientific and semantic findings; a separate LaTeX
+structural-change ledger; validation performed/skipped; unresolved issues;
+CLEAN / MINOR ISSUES / NEEDS ATTENTION verdict; and correction directions.
+If a pre-edit snapshot or validation is unavailable, mark that comparison/check
+unverified rather than claiming protected constructs were preserved.
 
 ## Optional grammar focus
 

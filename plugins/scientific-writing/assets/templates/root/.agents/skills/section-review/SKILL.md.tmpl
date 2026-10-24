@@ -5,6 +5,8 @@ description: Use when a full scientific manuscript section needs scientific revi
 
 # Section Review
 
+For role execution and tool fallbacks, follow `.agents/HARNESS.md`; role files do not imply executable subagents.
+
 ## Overview
 
 This is a review-only workflow for a complete section. It combines scientific critique with consistency auditing and returns one prioritized, evidence-backed report.

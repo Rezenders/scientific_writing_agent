@@ -9,10 +9,14 @@ and creates generated Claude/Codex adapter mirrors for tools that do not support
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
+import re
 import shutil
 import sys
 from pathlib import Path
 
+SUPPORT_SCRIPTS = ('latex_diagnostics.py', 'latex_project_map.py')
 AGENT_DIRS = ("agents", "skills")
 CONTEXT_FILES = (
     "passage-contract.md",
@@ -56,6 +60,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 def validate_source(source_root: Path) -> None:
     required = [source_root / ".agents" / "HARNESS.md"]
+    required += [source_root / 'scripts' / name for name in SUPPORT_SCRIPTS]
     required += [source_root / ".agents" / name for name in AGENT_DIRS]
     required += [source_root / ".agents" / "context" / name for name in CONTEXT_FILES]
     missing = [str(path) for path in required if not path.exists()]
@@ -135,6 +140,29 @@ def append_policy_block(repo_root: Path, filename: str, actions: list[str]) -> N
         actions.append(f"created {filename} with policy block")
 
 
+def install_support_scripts(source_root: Path, repo_root: Path, actions: list[str], warnings: list[str]) -> None:
+    """Refresh only previously installed, unmodified tools; preserve collisions."""
+    manifest = repo_root / '.agents/latex-tools.json'
+    hashes = json.loads(manifest.read_text()) if manifest.is_file() else {}
+    if not isinstance(hashes, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in hashes.items()):
+        raise ValueError(f'invalid supporting-script manifest: {manifest}')
+    for name in SUPPORT_SCRIPTS:
+        source, dest = source_root / 'scripts' / name, repo_root / 'scripts' / name
+        data = source.read_bytes()
+        digest = hashlib.sha256(data).hexdigest()
+        if dest.exists() and dest.read_bytes() != data:
+            current = hashlib.sha256(dest.read_bytes()).hexdigest()
+            if current != hashes.get(name):
+                warnings.append(f'preserved modified/unowned script {dest}; merge manually')
+                continue
+        if not same_target(source, dest):
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(data)
+        hashes[name] = digest
+        actions.append(f'installed supporting script {name}')
+    manifest.write_text(json.dumps(hashes, indent=2, sort_keys=True) + '\n')
+
+
 def install_or_update(args: argparse.Namespace, update_only: bool = False) -> tuple[list[str], list[str]]:
     repo_root = Path(args.repo_root).resolve()
     source_root = Path(args.source_root).resolve() if args.source_root else repo_default_source()
@@ -144,6 +172,7 @@ def install_or_update(args: argparse.Namespace, update_only: bool = False) -> tu
 
     target_agents = repo_root / ".agents"
     target_agents.mkdir(parents=True, exist_ok=True)
+    install_support_scripts(source_root, repo_root, actions, warnings)
 
     force_reusable = args.force or update_only
     for name in AGENT_DIRS:
@@ -195,10 +224,44 @@ def check_skill_frontmatter(skills_dir: Path) -> list[str]:
     return errors
 
 
-def doctor(repo_root: Path) -> tuple[list[str], list[str]]:
+def tree_files(path: Path) -> dict:
+    return {p.relative_to(path).as_posix(): p.read_bytes() for p in path.rglob('*')
+            if p.is_file() and '__pycache__' not in p.parts}
+
+
+def doctor(repo_root: Path, source_root: Path | None = None) -> tuple[list[str], list[str]]:
     checks: list[str] = []
     errors: list[str] = []
     agents_root = repo_root / ".agents"
+    source_root = source_root or repo_default_source()
+    for name in SUPPORT_SCRIPTS:
+        path = repo_root / 'scripts' / name
+        if not path.is_file():
+            errors.append(f'missing supporting script scripts/{name}')
+        elif (source_root / 'scripts' / name).is_file() and path.read_bytes() != (source_root / 'scripts' / name).read_bytes():
+            errors.append(f'stale or customized supporting script scripts/{name}; inspect before replacing')
+    expected = tree_files(source_root / '.agents/skills')
+    for rel in expected:
+        if not (agents_root / 'skills' / rel).is_file():
+            errors.append(f'missing skill resource .agents/skills/{rel}')
+    # Check literal bundled-resource and supporting-tool references, not manuscript placeholders.
+    for skill in (agents_root / 'skills').glob('*/SKILL.md'):
+        for rel in re.findall(r'`((?:references/|scripts/latex_|\.agents/(?:skills/|agents/|HARNESS\.md))[^`\s]*)`', skill.read_text()):
+            if rel == '.agents/agents/paper-implementation-checker.md' and not (repo_root / rel).exists():
+                continue  # Intentionally optional in plugin installs.
+            target = skill.parent / rel if rel.startswith('references/') else repo_root / rel
+            if not target.exists():
+                errors.append(f'broken referenced path {rel} in {skill.relative_to(repo_root)}')
+    templates = repo_root / 'plugins/scientific-writing/assets/templates/root'
+    if templates.is_dir():
+        canonical = list((source_root / '.agents').rglob('*.md')) + [source_root / 'scripts' / n for n in SUPPORT_SCRIPTS]
+        canonical += [source_root / name for name in ('AGENTS.md', 'CLAUDE.md')]
+        for path in canonical:
+            if '.agents/plugins' in path.as_posix():
+                continue
+            template = templates / (path.relative_to(source_root).as_posix() + '.tmpl')
+            if not template.is_file() or template.read_bytes() != path.read_bytes():
+                errors.append(f'inconsistent template {template.relative_to(repo_root)}')
     for rel in [Path(".agents/HARNESS.md"), Path(".agents/agents"), Path(".agents/skills"), Path(".agents/context")]:
         if (repo_root / rel).exists():
             checks.append(f"OK {rel}")
@@ -217,7 +280,10 @@ def doctor(repo_root: Path) -> tuple[list[str], list[str]]:
         if path.is_symlink():
             errors.append(f"adapter must be a generated directory, not a symlink: {rel}")
         elif path.exists() and path.is_dir() and source.exists():
-            checks.append(f"OK generated adapter {rel}")
+            if tree_files(path) != tree_files(source):
+                errors.append(f'stale generated adapter {rel}')
+            else:
+                checks.append(f"OK generated adapter {rel}")
         else:
             errors.append(f"missing adapter {rel}")
     for filename in ("AGENTS.md", "CLAUDE.md"):
@@ -246,7 +312,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         repo_root = Path(args.repo_root).resolve()
         if args.command == "doctor":
-            checks, errors = doctor(repo_root)
+            checks, errors = doctor(repo_root, Path(args.source_root).resolve() if args.source_root else None)
             if errors:
                 return print_results("Doctor FAILED", checks, errors)
             return print_results("Doctor OK", checks, [])

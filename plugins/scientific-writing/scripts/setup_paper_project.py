@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import shutil
@@ -92,6 +93,9 @@ def validate_config(config: dict[str, Any]) -> None:
     paper = config.get("paper")
     if not isinstance(paper, dict):
         raise ValueError("paper must be an object")
+
+    if not isinstance(config.get('build', {}), dict):
+        raise ValueError('build must be an object')
 
     research_questions = paper.get("research_questions")
     if not isinstance(research_questions, list) or len(research_questions) < 2:
@@ -184,6 +188,10 @@ def write_adapter_mirrors(repo_root: Path) -> list[Path]:
 
 def write_outputs(repo_root: Path, template_root: Path, config: dict[str, Any]) -> list[Path]:
     written: list[Path] = []
+    manifest = repo_root / '.agents/latex-tools.json'
+    hashes = json.loads(manifest.read_text()) if manifest.is_file() else {}
+    if not isinstance(hashes, dict) or not all(isinstance(k, str) and isinstance(v, str) for k, v in hashes.items()):
+        raise ValueError(f'invalid supporting-script manifest: {manifest}')
     for template_path in sorted(template_root.rglob("*.tmpl")):
         rel = template_path.relative_to(template_root)
         if rel.name == ".scientific-writing.json.tmpl":
@@ -197,18 +205,38 @@ def write_outputs(repo_root: Path, template_root: Path, config: dict[str, Any]) 
             continue
 
         output_path = repo_root / output_rel
-        # Unlike managed workflows, author preferences are project-owned in both
-        # installation modes. Seed once and preserve on regeneration.
-        if output_rel == Path(".agents/context/style-preferences.md") and output_path.exists():
+        # All manuscript context is project-owned: seed once, preserve on refresh.
+        if (output_rel.as_posix().startswith('.agents/context/') or output_rel.as_posix() in ('AGENTS.md', 'CLAUDE.md')) and output_path.exists():
             if not output_path.is_file():
-                raise IsADirectoryError(f"Preference path is not a file: {output_path}")
+                raise IsADirectoryError(f"Project-owned path is not a file: {output_path}")
             continue
         if output_path.exists() and output_path.is_dir():
             raise IsADirectoryError(f"Output path is a directory: {output_path}")
-        output_path.parent.mkdir(parents=True, exist_ok=True)
         rendered = render_text(template_path.read_text(encoding="utf-8"), config)
+        if output_rel == Path('.agents/context/paper-model.md'):
+            # Seed build facts in canonical context, not harness policies. Missing
+            # fields remain placeholders; existing context was already preserved.
+            values = {'<MAIN_TEX>': config.get('paper', {}).get('entrypoint'),
+                      '<BUILD_COMMAND>': config.get('build', {}).get('pdf_command'),
+                      '<LINT_COMMAND>': config.get('build', {}).get('lint_command'),
+                      '<PDF_OR_ARTIFACT_PATH>': config.get('build', {}).get('output_pdf')}
+            for placeholder, value in values.items():
+                if isinstance(value, str) and value:
+                    rendered = rendered.replace(placeholder, value)
+        if output_rel.as_posix().startswith('scripts/latex_'):
+            data = rendered.encode('utf-8')
+            if output_path.exists() and output_path.read_bytes() != data:
+                current = hashlib.sha256(output_path.read_bytes()).hexdigest()
+                if current != hashes.get(output_rel.name):
+                    print(f'Warning: preserved modified/unowned script {output_rel}; merge manually', file=sys.stderr)
+                    continue
+            hashes[output_rel.name] = hashlib.sha256(data).hexdigest()
+        output_path.parent.mkdir(parents=True, exist_ok=True)
         output_path.write_text(rendered, encoding="utf-8")
         written.append(output_path)
+    if hashes:
+        manifest.parent.mkdir(parents=True, exist_ok=True)
+        manifest.write_text(json.dumps(hashes, indent=2, sort_keys=True) + '\n')
     written.extend(write_adapter_mirrors(repo_root))
     return written
 

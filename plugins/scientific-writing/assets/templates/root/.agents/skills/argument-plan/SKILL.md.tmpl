@@ -5,6 +5,8 @@ description: Use before substantive drafting when a scientific manuscript passag
 
 # Argument Plan
 
+For role execution and tool fallbacks, follow `.agents/HARNESS.md`; role files do not imply executable subagents.
+
 Read-only planning workflow. Use this skill to turn an author-controlled passage contract into an inspectable argument structure before drafting. Do not write polished manuscript prose and do not edit files.
 
 ## When To Use

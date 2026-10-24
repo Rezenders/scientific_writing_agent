@@ -5,6 +5,8 @@ description: Draft or substantially rewrite a scientific manuscript passage from
 
 # Write To Intent
 
+For role execution and tool fallbacks, follow `.agents/HARNESS.md`; role files do not imply executable subagents.
+
 Follow `AGENTS.md`. Use this workflow for substantive drafting or rewriting toward a rhetorical goal. Use a smaller direct edit for unambiguous wording changes.
 
 ## Inputs
@@ -72,3 +74,21 @@ findings to the writer.
 - Do not perform automatic writer-critic-writer loops.
 - Preserve manuscript macros, labels, references, citations, math, and established terminology.
 - Follow the propose-first and validation rules in `AGENTS.md`.
+
+## LaTeX-safe editing
+
+Before editing, identify the exact passage and enclosing LaTeX environment. Record
+protected macros and their arguments, citation/reference keys, labels, equations,
+environment boundaries, and input paths; distinguish explicitly authorized
+structural changes from constructs that must remain unchanged. Preserve neighbors
+and comments. Use minimal diffs; never automatically format whole `.tex` files.
+
+After an approved edit, inspect the actual diff against this inventory. Report
+scientific/semantic changes separately from LaTeX structural changes. Validate
+affected files and relevant dependencies using available LSP diagnostics or source
+checks; use incremental `latex-structure-audit` when warranted. Run `paper-build`
+when validity may be affected or after substantive edits. Report checks not run,
+unexpected protected-construct changes and unresolved diagnostics. Do not silently
+repair equations or keys outside the authorized scope. Minor wording edits do not
+require a full-manuscript audit. All passage-contract and human findings gates
+remain unchanged.

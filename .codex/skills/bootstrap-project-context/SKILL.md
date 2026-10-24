@@ -30,14 +30,16 @@ Leave `.agents/context/open-findings.md` empty or initialized unless there are k
 
 Before asking questions, inspect the repository for available facts:
 
-1. Locate the manuscript entry point (`<MAIN_TEX>`) by checking common names such as `main.tex`, `paper.tex`, `main-acm.tex`, and files containing `\documentclass`.
+1. Run `python3 scripts/latex_project_map.py --root .` to enumerate entry candidates and conservative dependencies. Supply `--entry` only when established by build metadata or author confirmation; names like `main.tex` are not proof. Supply `--fls` for a recent recorder from the selected build. Review its freshness/provenance limitations.
 2. Read the entry point and identify `\input` / `\include` section files.
 3. Inspect macro/config files when obvious, such as `macros.tex`, `preamble.tex`, `config/macros.tex`, or files included before `\begin{document}`.
 4. Inspect `Makefile`, `latexmkrc`, CI files, or README build instructions for build and lint commands.
 5. Scan the abstract, introduction, conclusion, and evaluation/results sections when available for contribution and evaluation claims.
 6. Check for existing `AGENTS.md`, `CLAUDE.md`, reviewer-response files, or project notes.
 
-Report the facts inferred from repository evidence and clearly mark uncertain items.
+Record the document class, engine, bibliography backend/files, active document files and dependency relationships, macro definition files, custom citation/reference commands (including argument semantics), build working directory/command, log paths, output PDF, and figures/tables directories in `paper-model.md`. Inspect local class/style files, graphics paths, build recipes, latexmkrc, CI, and magic comments; resolve conflicts rather than defaulting to a familiar engine. A source scan cannot resolve arbitrary macros, conditionals or TeX search paths. Use LSP definitions/references where supported to investigate important commands; do not classify every unknown command as undefined.
+
+Report the facts inferred from repository evidence and clearly mark uncertain items. Confirm only unresolved or materially conflicting configuration with the author. Never execute a discovered shell command without inspecting it.
 
 ### Phase 2 — Ask a Minimal Questionnaire
 

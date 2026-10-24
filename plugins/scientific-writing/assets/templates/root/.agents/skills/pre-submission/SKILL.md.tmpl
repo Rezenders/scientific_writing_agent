@@ -5,14 +5,24 @@ description: Use when preparing a scientific manuscript for submission and you n
 
 # Pre-Submission Checklist
 
+For role execution and tool fallbacks, follow `.agents/HARNESS.md`; role files do not imply executable subagents.
+
 Run this checklist in order. This skill is diagnostic only.
 
 ## Required Sequence
 
 1. Run `paper-build`.
-2. Run `find-annotations`.
+2. Run `latex-structure-audit` in full mode, reusing the current build report, then `find-annotations`.
 3. Use `.agents/agents/consistency-auditor.md` for a full pass across the active manuscript sections.
 4. Use `.agents/agents/paper-implementation-checker.md` for targeted spot-checks on the highest-risk technical claims, if the project has implementation-dependent claims.
+
+## Optional PDF Layout Check
+
+Offer `pdf-layout-review` for rendered equations, figures, tables, and float
+placement. Record the selected pages and actual visual-inspection capability.
+This is not mandatory after paragraph edits. If declined or unavailable, report
+SKIPPED with the reason, not PASS. If the venue/author requires visual checking,
+its absence blocks GO; unresolved significant layout defects also block GO.
 
 ## Consistency Audit Scope
 
@@ -52,7 +62,7 @@ Does this description match the current implementation? Report CONSISTENT / DIVE
 ## Pass And Fail Rules
 
 - Do not edit files while running this checklist.
-- Do not return `GO` if any step fails.
+- Do not return `GO` if any required step fails or remains unverified. Optional unavailable checks must be disclosed, not counted as passed.
 - If the build environment is unavailable, report that limitation explicitly and mark the affected step accordingly.
 - Treat open `\todo`, `\red`, and author comment macros in active manuscript files as blocking.
 - Treat `\hide` entries in active manuscript files as requiring author review even if they are not rendered.
@@ -78,6 +88,8 @@ Recommended format:
 |---|---|---|
 | Build | PASS / FAIL / SKIPPED | |
 | Lint | PASS / FAIL / SKIPPED | |
+| LaTeX structure | PASS / FAIL / UNVERIFIED | |
+| PDF layout (optional) | PASS / FAIL / SKIPPED | inspected pages and limitations |
 | Annotations | PASS / FAIL | N open |
 | Consistency | PASS / FAIL | |
 | Implementation | PASS / FAIL | |

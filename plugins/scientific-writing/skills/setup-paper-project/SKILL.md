@@ -16,7 +16,9 @@ Use this workflow when the current repository should be configured or refreshed 
 python3 plugins/scientific-writing/scripts/setup_paper_project.py --repo-root .
 ```
 
-3. If it exists but needs updates, edit the config first, then rerun the same command.
+3. Inspect configuration before rerunning the command. Existing `.agents/context/`
+   and root policies are preserved: update paper facts there explicitly rather
+   than expecting JSON changes to regenerate existing context.
 4. Report which managed files were created or refreshed.
 5. Highlight remaining placeholders and note that implementation-checker outputs are skipped when `implementation.enabled` is `false`.
 
@@ -24,4 +26,7 @@ python3 plugins/scientific-writing/scripts/setup_paper_project.py --repo-root .
 
 - This workflow updates the current repository in place.
 - Treat `.scientific-writing.json` as user-owned.
-- Treat `AGENTS.md`, `CLAUDE.md`, `.codex/...`, and `.claude/...` as setup-managed outputs.
+- Seed `AGENTS.md`, `CLAUDE.md`, and `.agents/context/*` only when missing; preserve existing project facts and policies.
+- Reusable `.agents/agents`, `.agents/skills`, `.agents/HARNESS.md` and generated Claude/Codex mirrors are framework-managed.
+- Supporting LaTeX scripts update only if unmodified since installation; report preserved collisions for manual merging.
+- No `.pi/skills` mirror is needed: Pi discovers canonical skills directly.

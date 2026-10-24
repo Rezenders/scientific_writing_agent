@@ -5,6 +5,8 @@ description: Verify implementation-dependent claims in a scientific manuscript p
 
 # Technical Paragraph Rewrite
 
+For role execution and tool fallbacks, follow `.agents/HARNESS.md`; role files do not imply executable subagents.
+
 Follow `AGENTS.md`. Use this workflow when a paragraph describes implementation behavior and technical verification must precede rewriting.
 
 ## Workflow

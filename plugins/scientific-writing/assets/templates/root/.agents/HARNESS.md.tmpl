@@ -19,6 +19,39 @@ Avoid duplicated divergent definitions. When workflow policy changes, update `.a
 - Do not use symlinks for repositories synchronized with Overleaf.
 - Do not store scientific facts in harness prompts. Store them in `.agents/context/` and load only the files needed for the task.
 
+## Discovery, tools, and portable role execution
+
+- Pi discovers project `.agents/skills/` directly (including nested resources),
+  from the working directory through repository ancestors. No `.pi/skills/`
+  mirror is needed. Use `/skill:paper-build`, `/skill:latex-structure-audit`, or
+  `/skill:pdf-layout-review`; `/reload` refreshes changed skills. Verify local
+  discovery if using an older Pi version or restricted resource settings.
+- Claude Code uses generated `.claude/skills/` directories; invoke `/paper-build`,
+  `/latex-structure-audit`, or `/pdf-layout-review`. The existing setup plugin
+  installs those project skills; plugin-namespaced setup remains separate.
+  Preserve plugin metadata and existing LSP settings.
+- A Markdown role under `.agents/agents/` is an instruction file, **not proof of
+  an executable subagent**. Mirroring it does not guarantee registration. For
+  every workflow that says use/invoke an agent: discover supported delegation,
+  and use a dedicated subagent only when available, authorized and appropriate.
+  Supply the canonical role, bounded source/context and read-only review scope.
+  Otherwise read the role into the current agent and perform each review
+  sequentially with the same criteria. Label this a sequential role-based review,
+  never an independent or parallel review. Do not add permanent LaTeX agents.
+- Discover available LSP operations rather than hardcoding harness tool names.
+  Prefer TexLab definitions, references, document symbols and diagnostics where
+  supported; fall back to repository search and build logs. Compilation remains
+  primary. Neither LSP nor subagents are prerequisites for these skills.
+- Repository paths such as `scripts/latex_diagnostics.py` and `.agents/context/`
+  resolve from the project root; bundled `references/...` paths resolve from the
+  loaded skill directory. Run build commands from the configured working directory.
+- Image viewing is a separate capability: PDF rendering without actually viewing
+  the image is not a visual review. Report unavailable checks explicitly.
+
+These execution conventions apply to all shared skills. They do not change
+passage contracts, diagnostic-only review, human selection of findings, or the
+single controlled-revision limit.
+
 ## Progressive Disclosure
 
 Keep permanent instructions compact:

@@ -5,6 +5,8 @@ description: Use when preparing for submission or after a major revision cycle t
 
 # Full Manuscript Audit
 
+For role execution and tool fallbacks, follow `.agents/HARNESS.md`; role files do not imply executable subagents.
+
 Full-manuscript pre-submission audit. Orchestrates all review agents across every section and produces a unified GO / CONDITIONAL GO / NO-GO report. Use before `/pre-submission` to catch issues early.
 
 ## Section Map
