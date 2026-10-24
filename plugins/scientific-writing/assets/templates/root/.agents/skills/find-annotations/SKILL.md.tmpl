@@ -20,7 +20,7 @@ Customize this list from `AGENTS.md`, `.agents/context/terminology.md`, or the m
 
 1. Run `rg -n` across `*.tex` files in `<PROJECT_ROOT>`.
 2. Search for each annotation command above.
-3. Skip `config/macros.tex`, which defines commands rather than using them.
+3. Identify macro definition files from `.agents/context/paper-model.md`; distinguish command definitions from actual annotation uses rather than assuming a fixed path.
 4. Filter out matches from commented-out TeX lines whose content begins with optional whitespace followed by `%`.
 5. Flag matches under `old/` separately because they are archival and are not part of the active manuscript unless the user explicitly says otherwise.
 6. Group results by annotation type and report file, line, and extracted content.
@@ -29,7 +29,7 @@ Example command:
 
 ```bash
 cd <PROJECT_ROOT>
-rg -n --glob '*.tex' --glob '!<MACROS_OR_CONFIG_FILE>' \
+rg -n --glob '*.tex' --glob '!<MACRO_DEFINITION_FILE>' \
   '\\todo\{|<AUTHOR_COMMENT_MACRO>\{|\\red\{|\\hide\{' \
   | rg -v '^[^:]+:[0-9]+:\s*%'
 ```
@@ -43,7 +43,7 @@ rg -n --glob '*.tex' --glob '!<MACROS_OR_CONFIG_FILE>' \
 - Report totals for active-manuscript annotations and affected files.
 - Report `old/` matches separately and treat them as non-blocking by default.
 
-If no annotations are found, report: `No open annotations - manuscript is clean.`
+If no annotations are found, report: `No open annotations found in the inspected scope.` This is not a verdict on other manuscript defects.
 
 ## Notes
 

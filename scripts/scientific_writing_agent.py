@@ -3,7 +3,7 @@
 
 The installer is intended for existing paper repositories. It keeps `.agents/`
 as the canonical workflow layer, preserves project-specific context by default,
-and creates generated Claude/Codex adapter mirrors for tools that do not support symlinks.
+and creates real-file Claude/Codex adapters for portable distribution.
 """
 
 from __future__ import annotations
@@ -18,6 +18,7 @@ from pathlib import Path
 
 SUPPORT_SCRIPTS = ('latex_diagnostics.py', 'latex_project_map.py')
 AGENT_DIRS = ("agents", "skills")
+SHARED_FILES = ("HARNESS.md", "latex-safe-editing.md")
 CONTEXT_FILES = (
     "passage-contract.md",
     "manuscript-context.md",
@@ -39,7 +40,7 @@ ADAPTER_SOURCES = {
     Path(".codex/context"): Path(".agents/context"),
 }
 POLICY_MARKER = "<!-- scientific-writing-agent canonical-workflow -->"
-POLICY_BLOCK = f"""\n{POLICY_MARKER}\n\n## Scientific-Writing Agent Workflow\n\nThis project uses `.agents/` as the canonical shared workflow layer:\n\n- `.agents/agents/` contains reusable agent role instructions.\n- `.agents/skills/` contains reusable manuscript workflows.\n- `.agents/context/` contains project-specific scientific context and guardrails.\n\nHarness-specific directories such as `.claude/`, `.codex/`, and `.pi/` are adapters only. Prefer generated mirrors rather than divergent hand-maintained copies, especially for Overleaf-compatible repositories where symlinks are not supported. Reviewer and critic agents diagnose only; the writer uses an author-approved passage contract, human-approved findings, and at most one targeted revision.\n"""
+POLICY_BLOCK = f"""\n{POLICY_MARKER}\n\n## Scientific-Writing Agent Workflow\n\nThis project uses `.agents/` as the canonical shared workflow layer:\n\n- `.agents/agents/` contains reusable agent role instructions.\n- `.agents/skills/` contains reusable manuscript workflows.\n- `.agents/context/` contains project-specific scientific context and guardrails.\n\nHarness-specific directories such as `.claude/`, `.codex/`, and `.pi/` are adapters only. Prefer generated mirrors rather than divergent hand-maintained copies, especially for Overleaf-compatible repositories where symlinks are not supported. Reviewer and critic agents diagnose only; the writer uses an author-approved passage contract, human-approved findings, and at most one targeted revision. Follow `.agents/latex-safe-editing.md` for protected constructs, minimal diffs, and validation of approved edits.\n"""
 
 
 def repo_default_source() -> Path:
@@ -59,7 +60,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def validate_source(source_root: Path) -> None:
-    required = [source_root / ".agents" / "HARNESS.md"]
+    required = [source_root / ".agents" / name for name in SHARED_FILES]
     required += [source_root / 'scripts' / name for name in SUPPORT_SCRIPTS]
     required += [source_root / ".agents" / name for name in AGENT_DIRS]
     required += [source_root / ".agents" / "context" / name for name in CONTEXT_FILES]
@@ -178,7 +179,8 @@ def install_or_update(args: argparse.Namespace, update_only: bool = False) -> tu
     for name in AGENT_DIRS:
         install_dir(source_root / ".agents" / name, target_agents / name, force_reusable, actions)
 
-    copy_file_if_missing(source_root / ".agents" / "HARNESS.md", target_agents / "HARNESS.md", force_reusable, actions)
+    for name in SHARED_FILES:
+        copy_file_if_missing(source_root / ".agents" / name, target_agents / name, force_reusable, actions)
 
     context_dest = target_agents / "context"
     context_dest.mkdir(parents=True, exist_ok=True)
@@ -246,7 +248,7 @@ def doctor(repo_root: Path, source_root: Path | None = None) -> tuple[list[str],
             errors.append(f'missing skill resource .agents/skills/{rel}')
     # Check literal bundled-resource and supporting-tool references, not manuscript placeholders.
     for skill in (agents_root / 'skills').glob('*/SKILL.md'):
-        for rel in re.findall(r'`((?:references/|scripts/latex_|\.agents/(?:skills/|agents/|HARNESS\.md))[^`\s]*)`', skill.read_text()):
+        for rel in re.findall(r'`((?:references/|scripts/latex_|\.agents/(?:skills/|agents/|HARNESS\.md|latex-safe-editing\.md))[^`\s]*)`', skill.read_text()):
             if rel == '.agents/agents/paper-implementation-checker.md' and not (repo_root / rel).exists():
                 continue  # Intentionally optional in plugin installs.
             target = skill.parent / rel if rel.startswith('references/') else repo_root / rel
@@ -262,7 +264,7 @@ def doctor(repo_root: Path, source_root: Path | None = None) -> tuple[list[str],
             template = templates / (path.relative_to(source_root).as_posix() + '.tmpl')
             if not template.is_file() or template.read_bytes() != path.read_bytes():
                 errors.append(f'inconsistent template {template.relative_to(repo_root)}')
-    for rel in [Path(".agents/HARNESS.md"), Path(".agents/agents"), Path(".agents/skills"), Path(".agents/context")]:
+    for rel in [Path(".agents") / name for name in (*SHARED_FILES, *AGENT_DIRS, "context")]:
         if (repo_root / rel).exists():
             checks.append(f"OK {rel}")
         else:

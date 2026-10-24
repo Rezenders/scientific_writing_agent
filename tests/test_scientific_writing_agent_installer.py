@@ -17,7 +17,7 @@ def load_module():
 
 
 class ScientificWritingAgentInstallerTests(unittest.TestCase):
-    def test_install_preserves_existing_policy_and_creates_links(self):
+    def test_install_preserves_existing_policy_and_creates_real_files(self):
         module = load_module()
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -63,6 +63,18 @@ class ScientificWritingAgentInstallerTests(unittest.TestCase):
             self.assertEqual(code, 0)
             self.assertEqual((context / "paper-model.md").read_text(encoding="utf-8"), "custom")
             self.assertEqual((root / "AGENTS.md").read_text(encoding="utf-8"), "# Existing\n")
+
+    def test_update_removes_retired_skill_from_canonical_and_adapters(self):
+        module = load_module()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for prefix in ('.agents', '.claude', '.codex'):
+                retired = root / prefix / 'skills/bootstrap-memory'
+                retired.mkdir(parents=True)
+                (retired / 'SKILL.md').write_text('retired')
+            self.assertEqual(module.main(['update', '--repo-root', tmp]), 0)
+            for prefix in ('.agents', '.claude', '.codex'):
+                self.assertFalse((root / prefix / 'skills/bootstrap-memory').exists())
 
     def test_doctor_reports_clean_install(self):
         module = load_module()

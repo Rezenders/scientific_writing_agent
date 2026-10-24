@@ -1,19 +1,15 @@
 #!/usr/bin/env python3
-"""Bootstrap managed scientific-writing files from plugin templates."""
+"""Install bundled scientific-writing files with optional initial build settings."""
 
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
-import re
 import shutil
 import sys
 from pathlib import Path
 from typing import Any
-
-
-PLACEHOLDER_RE = re.compile(r"{{\s*([a-zA-Z0-9_.]+)\s*}}")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -90,71 +86,22 @@ def load_config(path: Path) -> dict[str, Any]:
 
 
 def validate_config(config: dict[str, Any]) -> None:
-    paper = config.get("paper")
-    if not isinstance(paper, dict):
-        raise ValueError("paper must be an object")
-
-    if not isinstance(config.get('build', {}), dict):
-        raise ValueError('build must be an object')
-
-    research_questions = paper.get("research_questions")
-    if not isinstance(research_questions, list) or len(research_questions) < 2:
-        raise ValueError("paper.research_questions must be a list with at least 2 items")
-
-    implementation = config.get("implementation", {})
-    if not isinstance(implementation, dict):
-        raise ValueError("implementation must be an object")
-
-    if "enabled" in implementation and not isinstance(implementation["enabled"], bool):
+    # Only installation settings are consumed. Legacy paper facts are ignored;
+    # the author-owned .agents/context files are their authoritative home.
+    for section, fields in {
+        "paper": ("entrypoint",),
+        "build": ("pdf_command", "lint_command", "output_pdf"),
+        "implementation": (),
+    }.items():
+        values = config.get(section, {})
+        if not isinstance(values, dict):
+            raise ValueError(f"{section} must be an object")
+        for field in fields:
+            if field in values and not isinstance(values[field], str):
+                raise ValueError(f"{section}.{field} must be a string")
+    enabled = config.get("implementation", {}).get("enabled", False)
+    if not isinstance(enabled, bool):
         raise ValueError("implementation.enabled must be a boolean")
-
-    implementation_paths = implementation.get("paths", {})
-    if not isinstance(implementation_paths, dict):
-        raise ValueError("implementation.paths must be an object")
-
-
-def lookup(config: Any, dotted_key: str) -> Any:
-    value: Any = config
-    for part in dotted_key.split("."):
-        if isinstance(value, list) and part.isdigit():
-            index = int(part)
-            if index < 0 or index >= len(value):
-                raise KeyError(f"Missing key: {dotted_key}")
-            value = value[index]
-            continue
-        if isinstance(value, dict) and part in value:
-            value = value[part]
-            continue
-        raise KeyError(f"Missing key: {dotted_key}")
-    return value
-
-
-def render_text(template: str, config: dict[str, Any]) -> str:
-    def replace(match: re.Match[str]) -> str:
-        return str(lookup(config, match.group(1)))
-
-    return PLACEHOLDER_RE.sub(replace, template)
-
-
-def should_skip_output(output_rel: Path, config: dict[str, Any]) -> bool:
-    implementation = config.get("implementation", {})
-    if not isinstance(implementation, dict):
-        raise ValueError("implementation must be an object")
-
-    output_posix = output_rel.as_posix()
-    adapter_prefixes = (
-        ".claude/agents/",
-        ".claude/skills/",
-        ".codex/agents/",
-        ".codex/skills/",
-        ".codex/context/",
-    )
-    if output_posix.startswith(adapter_prefixes):
-        return True
-
-    if implementation.get("enabled", False):
-        return False
-    return "paper-implementation-checker" in output_posix
 
 
 def remove_path(path: Path) -> None:
@@ -198,7 +145,8 @@ def write_outputs(repo_root: Path, template_root: Path, config: dict[str, Any]) 
             continue
 
         output_rel = Path(str(rel)[:-5])
-        if should_skip_output(output_rel, config):
+        if (output_rel == Path('.agents/agents/paper-implementation-checker.md')
+                and not config.get('implementation', {}).get('enabled', False)):
             output_path = repo_root / output_rel
             if output_path.exists() and output_path.is_file():
                 output_path.unlink()
@@ -212,7 +160,7 @@ def write_outputs(repo_root: Path, template_root: Path, config: dict[str, Any]) 
             continue
         if output_path.exists() and output_path.is_dir():
             raise IsADirectoryError(f"Output path is a directory: {output_path}")
-        rendered = render_text(template_path.read_text(encoding="utf-8"), config)
+        rendered = template_path.read_text(encoding="utf-8")
         if output_rel == Path('.agents/context/paper-model.md'):
             # Seed build facts in canonical context, not harness policies. Missing
             # fields remain placeholders; existing context was already preserved.
@@ -237,6 +185,10 @@ def write_outputs(repo_root: Path, template_root: Path, config: dict[str, Any]) 
     if hashes:
         manifest.parent.mkdir(parents=True, exist_ok=True)
         manifest.write_text(json.dumps(hashes, indent=2, sort_keys=True) + '\n')
+    # Remove the retired framework skill in existing installations too.
+    retired = repo_root / '.agents/skills/bootstrap-memory'
+    if retired.exists() or retired.is_symlink():
+        remove_path(retired)
     written.extend(write_adapter_mirrors(repo_root))
     return written
 
@@ -257,7 +209,7 @@ def main(argv: list[str] | None = None) -> int:
         validate_config(config)
 
         written = write_outputs(repo_root, template_root, config)
-    except (OSError, ValueError, KeyError, IndexError, TypeError, json.JSONDecodeError) as exc:
+    except (OSError, ValueError, TypeError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
 

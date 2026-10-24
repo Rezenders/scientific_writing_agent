@@ -6,9 +6,8 @@ Compact index for reusable scientific-writing context. Keep this file short and 
 
 - Project: `<PROJECT_NAME>`
 - Manuscript title: `<PAPER_TITLE>`
-- Entry point: `<MAIN_TEX>`
-- Build command: `<BUILD_COMMAND>`
-- Main section files: `<SECTION_FILE_LIST>`
+
+Build configuration and section layout are authoritative in `paper-model.md`.
 
 ## Focused Context Files
 

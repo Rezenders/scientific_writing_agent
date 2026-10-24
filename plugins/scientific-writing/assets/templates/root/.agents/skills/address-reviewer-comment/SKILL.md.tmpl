@@ -49,8 +49,8 @@ After an approved edit, report:
 1. Files changed
 2. Semantic diff summary
 3. Diff-review verdict for changed manuscript text
-4. `make pdf` result
-5. `make lint` and/or `scripts/lint_diff.py` result
+4. Configured build result from `paper-build`
+5. Configured lint result and any unavailable checks
 
 ## Constraints
 

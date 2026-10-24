@@ -1,6 +1,6 @@
 # AGENTS.md
 
-This file provides repository policy for Codex-style agents. The harness-independent workflow source is `.agents/`.
+This file provides shared repository policy for all agent harnesses. The harness-independent workflow source is `.agents/`.
 
 ## Canonical Workflow Layer
 
@@ -74,34 +74,13 @@ Use `.agents/context/manuscript-context.md` as the compact index. Load only rele
 - Do not invent implementation details.
 - If the manuscript and implementation disagree, report the discrepancy instead of silently changing either side.
 
-## LaTeX Handling
-
-- Keep LaTeX syntax valid.
-- Do not break environments, labels, references, bibliography commands, macros, or math notation.
-- Preserve comments unless they are obsolete or explicitly targeted.
-
-## Validation
-
-Before editing, inspect the target file and search for related terminology, definitions, and claims. After substantive manuscript edits, run the project’s build and lint commands from `.agents/context/paper-model.md` or the local `Makefile` when available. Report errors, undefined references, missing citations, and warnings introduced by the change.
-
 ## Plugin and Adapter Metadata
 
 Do not delete plugin, marketplace, or adapter metadata without verifying its purpose. Workflow content belongs in `.agents/`; packaging metadata may remain under `.agents/plugins/`, `.claude-plugin/`, `.claude/`, `.codex/`, or `plugins/` as required by distribution tooling.
 
 ## LaTeX-safe editing
 
-Before editing, identify the exact passage and enclosing LaTeX environment. Record
-protected macros and their arguments, citation/reference keys, labels, equations,
-environment boundaries, and input paths; distinguish explicitly authorized
-structural changes from constructs that must remain unchanged. Preserve neighbors
-and comments. Use minimal diffs; never automatically format whole `.tex` files.
-
-After an approved edit, inspect the actual diff against this inventory. Report
-scientific/semantic changes separately from LaTeX structural changes. Validate
-affected files and relevant dependencies using available LSP diagnostics or source
-checks; use incremental `latex-structure-audit` when warranted. Run `paper-build`
-when validity may be affected or after substantive edits. Report checks not run,
-unexpected protected-construct changes and unresolved diagnostics. Do not silently
-repair equations or keys outside the authorized scope. Minor wording edits do not
-require a full-manuscript audit. All passage-contract and human findings gates
-remain unchanged.
+Follow `.agents/latex-safe-editing.md` for protected-construct inventory, minimal
+diffs, and validation of approved edits. Preserve keys, equations, environment
+boundaries, neighboring text, and comments unless explicitly authorized; do not
+silently repair out-of-scope constructs or format whole `.tex` files.

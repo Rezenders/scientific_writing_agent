@@ -34,9 +34,8 @@ Do not edit manuscript content, accept findings, or refresh baselines here.
    respect local ChkTeX configuration. Skip generated/verbatim-only files as
    appropriate. Lint warnings are not compilation failures.
 6. Compare only with an explicitly supplied, compatible existing diagnostic
-   baseline. `scripts/lint_diff.py`, `make lint-diff`, and
-   `.agents/context/lint-baseline.json` are optional project-specific facilities,
-   not bundled requirements. Never claim 'no new warnings' without a comparison.
+   baseline or configured project diff-lint check. Never claim 'no new warnings'
+   without a comparison.
 
 ## CLI examples
 

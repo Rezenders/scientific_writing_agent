@@ -25,6 +25,8 @@ class LatexInstallationTests(unittest.TestCase):
         self.plugin = load('plugin', 'plugins/scientific-writing/scripts/setup_paper_project.py')
 
     def assert_installed(self, root):
+        self.assertEqual((root / '.agents/latex-safe-editing.md').read_bytes(),
+                         (ROOT / '.agents/latex-safe-editing.md').read_bytes())
         for name in self.installer.SUPPORT_SCRIPTS:
             self.assertEqual((root / 'scripts' / name).read_bytes(), (ROOT / 'scripts' / name).read_bytes())
             self.assertEqual(subprocess.run([sys.executable, str(root / 'scripts' / name), '--help'], capture_output=True).returncode, 0)

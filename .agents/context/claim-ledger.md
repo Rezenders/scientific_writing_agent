@@ -1,6 +1,8 @@
 # Claim Ledger Template
 
-Track high-risk claims that require evidence or precise wording.
+Authoritative record of high-risk claim approvals, exact wording, evidence, and
+required qualifications. Link evaluation evidence from `evaluation-claims.md`;
+reference claim IDs from other context files instead of copying the same claim.
 
 | ID | Claim | Approved wording | Evidence | Required qualification | Status |
 |---|---|---|---|---|---|

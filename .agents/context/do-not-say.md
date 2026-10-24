@@ -1,6 +1,8 @@
 # Do Not Say Template
 
-Use this file to prevent recurring overclaims or misleading shorthand.
+Use this file for recurring prohibited shortcuts and misleading shorthand.
+Reference claim IDs from `claim-ledger.md` for specific approved claims and their
+qualifications; do not maintain another copy of their wording or evidence.
 
 ## Prohibited Claims
 

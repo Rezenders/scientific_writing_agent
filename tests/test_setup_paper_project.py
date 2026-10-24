@@ -34,26 +34,33 @@ class SetupPaperProjectTests(unittest.TestCase):
             cfg = module.load_config(path)
             self.assertEqual(cfg["paper"]["title"], "X")
 
-    def test_render_text_replaces_known_placeholders(self):
+    def test_config_only_validates_consumed_installation_settings(self):
         module = load_module()
-        cfg = {
-            "paper": {"title": "My Paper", "topic": "ML"},
-            "implementation": {"enabled": False},
-        }
-        rendered = module.render_text("Title: {{ paper.title }}", cfg)
-        self.assertEqual(rendered, "Title: My Paper")
+        module.validate_config({})
+        module.validate_config({
+            "paper": {"research_questions": ["Only one"], "title": "Legacy"},
+            "implementation": {"paths": "legacy unused field"},
+        })
+        for config in (
+            {"paper": []}, {"build": []}, {"implementation": []},
+            {"paper": {"entrypoint": None}},
+            {"build": {"pdf_command": 123}},
+            {"implementation": {"enabled": "false"}},
+        ):
+            with self.subTest(config=config), self.assertRaises(ValueError):
+                module.validate_config(config)
 
-    def test_write_outputs_renders_and_skips_implementation_checker_when_disabled(self):
+    def test_write_outputs_copies_and_skips_implementation_checker_when_disabled(self):
         module = load_module()
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             template_root = root / "templates"
             (template_root / ".agents" / "agents").mkdir(parents=True)
             (template_root / "AGENTS.md.tmpl").write_text(
-                "Title: {{ paper.title }}", encoding="utf-8"
+                "Shared policy", encoding="utf-8"
             )
             (template_root / ".agents" / "agents" / "paper-implementation-checker.md.tmpl").write_text(
-                "Types: {{ implementation.paths.types }}", encoding="utf-8"
+                "Implementation role", encoding="utf-8"
             )
 
             cfg = {
@@ -65,7 +72,7 @@ class SetupPaperProjectTests(unittest.TestCase):
             }
             written = module.write_outputs(root, template_root, cfg)
 
-            self.assertEqual((root / "AGENTS.md").read_text(encoding="utf-8"), "Title: My Paper")
+            self.assertEqual((root / "AGENTS.md").read_text(encoding="utf-8"), "Shared policy")
             self.assertFalse((root / ".agents" / "agents" / "paper-implementation-checker.md").exists())
             self.assertIn(root / "AGENTS.md", written)
 
@@ -96,7 +103,7 @@ class SetupPaperProjectTests(unittest.TestCase):
             code = module.main(["--repo-root", str(root)])
             self.assertNotEqual(code, 0)
 
-    def test_main_fails_cleanly_when_research_questions_list_is_too_short(self):
+    def test_main_accepts_legacy_paper_fields_and_seeds_build_facts_once(self):
         module = load_module()
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -122,10 +129,15 @@ class SetupPaperProjectTests(unittest.TestCase):
             stderr = io.StringIO()
             with redirect_stderr(stderr):
                 code = module.main(["--repo-root", str(root)])
-            self.assertEqual(code, 1)
-            self.assertIn("Error:", stderr.getvalue())
-            self.assertIn("research_questions", stderr.getvalue())
-            self.assertNotIn("Traceback", stderr.getvalue())
+            self.assertEqual(code, 0, stderr.getvalue())
+            paper_model = root / '.agents/context/paper-model.md'
+            text = paper_model.read_text()
+            for value in ('main.tex', 'make pdf', 'make lint', 'build/paper.pdf'):
+                self.assertIn(value, text)
+            config['paper']['entrypoint'] = 'different.tex'
+            (root / '.scientific-writing.json').write_text(json.dumps(config))
+            self.assertEqual(module.main(['--repo-root', str(root)]), 0)
+            self.assertEqual(paper_model.read_text(), text)
 
     def test_main_fails_cleanly_when_implementation_section_is_not_an_object(self):
         module = load_module()
@@ -165,7 +177,7 @@ class SetupPaperProjectTests(unittest.TestCase):
             template_root = root / "templates"
             (template_root / ".agents" / "agents").mkdir(parents=True)
             (template_root / ".agents" / "agents" / "paper-implementation-checker.md.tmpl").write_text(
-                "Types: {{ implementation.paths.types }}",
+                "Implementation role",
                 encoding="utf-8",
             )
 
@@ -190,6 +202,29 @@ class SetupPaperProjectTests(unittest.TestCase):
 
             module.write_outputs(root, template_root, disabled_cfg)
             self.assertFalse(checker_path.exists())
+
+    def test_refresh_removes_retired_skill_and_regenerates_adapters(self):
+        module = load_module()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for prefix in ('.agents', '.claude', '.codex'):
+                retired = root / prefix / 'skills/bootstrap-memory'
+                retired.mkdir(parents=True)
+                (retired / 'SKILL.md').write_text('retired')
+            self.assertEqual(module.main(['--repo-root', str(root)]), 0)
+            for prefix in ('.agents', '.claude', '.codex'):
+                self.assertFalse((root / prefix / 'skills/bootstrap-memory').exists())
+
+    def test_bundled_config_has_no_unused_scientific_content(self):
+        module = load_module()
+        config = module.load_config(module.resolve_template_root() / '.scientific-writing.json.tmpl')
+        self.assertEqual(config, {
+            'paper': {'entrypoint': ''},
+            'build': {'pdf_command': '', 'lint_command': '', 'output_pdf': ''},
+            'implementation': {'enabled': False},
+        })
+        for template in module.resolve_template_root().rglob('*.tmpl'):
+            self.assertNotIn('{{', template.read_text())
 
 
 if __name__ == "__main__":

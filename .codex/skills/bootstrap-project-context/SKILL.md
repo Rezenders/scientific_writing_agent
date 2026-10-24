@@ -5,7 +5,7 @@ description: Use immediately after installing the scientific-writing workflow to
 
 # Bootstrap Project Context
 
-Use this skill after `scientific_writing_agent.py install` and before `bootstrap-memory`, `write-to-intent`, or substantive review workflows.
+Use this skill after installation and before substantive writing or review workflows.
 
 This skill is an interactive setup workflow. Its purpose is to replace generic placeholders in `.agents/context/` with author-approved project facts. Do not invent missing scientific content.
 
@@ -89,7 +89,7 @@ After editing:
 1. Run `python3 /path/to/scientific_writing_agent/scripts/scientific_writing_agent.py doctor --repo-root .` when the installer is available, or manually verify equivalent checks.
 2. Search `.agents/context/` for remaining placeholders: `<PROJECT_NAME>`, `<MAIN_TEX>`, `<SECTION_FILE>`, `<KEY_MACRO>`, `<IMPLEMENTATION_REFERENCE>`, `<EVALUATION_CLAIM>`.
 3. Report remaining placeholders that are intentional or still need author input.
-4. Recommend running `bootstrap-memory` only after core context files are populated.
+4. Keep durable project facts in the focused context files; do not create duplicate memory stores.
 
 ## Output Format
 
@@ -110,7 +110,7 @@ After editing:
 - ...
 
 ### Next step
-Run `bootstrap-memory` after approving these context files, or start a writing/review workflow if no additional memory step is needed.
+After approving these context files, start the relevant writing or review workflow.
 ```
 
 ## Constraints

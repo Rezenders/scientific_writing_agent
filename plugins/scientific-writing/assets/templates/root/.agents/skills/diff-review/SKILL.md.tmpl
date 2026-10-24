@@ -28,7 +28,10 @@ Use `.agents/agents/consistency-auditor.md` on each changed passage with context
 
 ### Phase 3 — Targeted Scientific Review
 
-Use `.agents/agents/scientific-paper-reviewer.md` on each changed passage (before + after + context). Ask: does this change introduce new clarity issues, overclaiming, weakened precision, or broken context? Focus only on what changed.
+Use `.agents/agents/scientific-paper-reviewer.md` on each changed passage (before +
+after + context), following its scientific-content mandate. Report only introduced
+or worsened defects. When expression-level clarity or economy is requested, use
+`.agents/agents/prose-reviewer.md` separately and label its findings as prose diagnosis.
 
 ### Phase 4 — LaTeX Structural Diff
 

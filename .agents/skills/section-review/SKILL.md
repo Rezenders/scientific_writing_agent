@@ -11,7 +11,7 @@ For role execution and tool fallbacks, follow `.agents/HARNESS.md`; role files d
 
 This is a review-only workflow for a complete section. It combines scientific critique with consistency auditing and returns one prioritized, evidence-backed report.
 
-Follow `AGENTS.md` for manuscript policy and use the local Codex review agents in `.agents/agents/`.
+Follow `AGENTS.md` for manuscript policy and the role mandates in `.agents/agents/`.
 
 ## When To Use
 
@@ -32,13 +32,14 @@ Provide:
 
 - `.agents/agents/scientific-paper-reviewer.md`
 - `.agents/agents/consistency-auditor.md`
+- `.agents/agents/prose-reviewer.md` when expression-level clarity or economy is requested
 - `.agents/agents/paper-implementation-checker.md` when the section is implementation-heavy or makes detailed technical claims
 
 ## Workflow
 
 ### Phase 0 - Optional Implementation Verification
 
-For implementation-heavy sections such as `<SECTION_FILE>`, `<SECTION_FILE>`, `<SECTION_FILE>`, or claim-dense parts of `<SECTION_FILE>`, run a targeted `paper-implementation-checker` pass first on the highest-risk claims.
+For implementation-dependent sections, use `paper-implementation-checker` on the highest-risk claims, following its mandate.
 
 Use this branch when technical correctness is the primary risk. Summarize any `DIVERGES` or `CANNOT_VERIFY` findings before the broader review phases.
 
@@ -46,30 +47,21 @@ Use this branch when technical correctness is the primary risk. Summarize any `D
 
 Use `scientific-paper-reviewer` on the target section and neighboring context.
 
-Review for:
-- local clarity
-- redundancy
-- claim precision and strength
-- paragraph flow
-- alignment with neighboring sections
-
-Flag critical issues first and keep evidence grounded in the manuscript text.
+Follow the role's scientific-content mandate and report requirements. Flag critical
+issues first. When prose diagnosis is requested, use `prose-reviewer` as a separate,
+read-only pass; do not assign expression-level criteria to the scientific reviewer.
 
 ### Phase 2 - Consistency Audit
 
 Use `consistency-auditor` on the same section.
 
-Audit for:
-- macro drift
-- terminology drift
-- acronym consistency
-- notation mismatches
-- naming inconsistencies
-- contribution-statement alignment with the rest of the manuscript
+Follow the role's consistency mandate and report requirements, checking the target
+against relevant manuscript definitions and claims.
 
 ### Phase 3 - Unified Report
 
-Combine both passes into one report with:
+Combine the requested passes into one report. Include prose findings separately
+only when that pass was requested:
 
 ```text
 ## Section Review: <Section Name>
@@ -79,6 +71,9 @@ Combine both passes into one report with:
 
 ### Manuscript Consistency
 <grouped findings with file:line evidence>
+
+### Prose Diagnosis
+<only when requested; findings from prose-reviewer>
 
 ### Implementation Verification
 <only when Phase 0 was used; summarize the highest-risk findings with evidence>

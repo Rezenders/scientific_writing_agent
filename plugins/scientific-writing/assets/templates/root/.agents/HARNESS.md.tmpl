@@ -26,6 +26,8 @@ Avoid duplicated divergent definitions. When workflow policy changes, update `.a
   mirror is needed. Use `/skill:paper-build`, `/skill:latex-structure-audit`, or
   `/skill:pdf-layout-review`; `/reload` refreshes changed skills. Verify local
   discovery if using an older Pi version or restricted resource settings.
+- Current Codex discovers `.agents/skills/` directly. The `.codex/` mirrors are
+  retained for compatibility, not as a separate source of instructions.
 - Claude Code uses generated `.claude/skills/` directories; invoke `/paper-build`,
   `/latex-structure-audit`, or `/pdf-layout-review`. The existing setup plugin
   installs those project skills; plugin-namespaced setup remains separate.
@@ -48,6 +50,8 @@ Avoid duplicated divergent definitions. When workflow policy changes, update `.a
 - Image viewing is a separate capability: PDF rendering without actually viewing
   the image is not a visual review. Report unavailable checks explicitly.
 
+Follow `.agents/latex-safe-editing.md` before and after approved manuscript edits.
+
 These execution conventions apply to all shared skills. They do not change
 passage contracts, diagnostic-only review, human selection of findings, or the
 single controlled-revision limit.
@@ -62,20 +66,6 @@ Keep permanent instructions compact:
 4. Context files define project-specific scientific facts and guardrails.
 
 Load detailed context only when relevant. For example, a terminology audit should load `terminology.md`; an evidence-bounded result rewrite should also load `evaluation-claims.md`, `claim-ledger.md`, and `do-not-say.md`.
-
-## Human-Controlled Writing Workflow
-
-Reusable writing workflows should preserve this pattern:
-
-1. explicit passage contract;
-2. optional argument plan;
-3. one main draft;
-4. read-only diagnostic review;
-5. human selection or approval of findings;
-6. one targeted revision;
-7. final diff, consistency, and build check.
-
-Reviewer and critic agents diagnose only. They do not rewrite, and their findings should not be fed to the writer until a human accepts them.
 
 ## Experimental Comparability
 
