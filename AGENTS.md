@@ -7,7 +7,7 @@ This file provides shared repository policy for all agent harnesses. The harness
 - `.agents/agents/` contains shared agent role instructions.
 - `.agents/skills/` contains shared manuscript workflows.
 - `.agents/context/` contains focused project context templates and project-specific guardrails.
-- `.claude/`, `.codex/`, and `.pi/` are adapters only. Keep harness-specific settings there, but do not maintain divergent workflow copies.
+- `.claude/` and `.pi/` are adapters only. Keep harness-specific settings there, but do not maintain divergent workflow copies.
 
 When updating workflows, edit `.agents/` first. Use generated mirrors for harnesses that require a specific directory layout. Avoid symlinks in Overleaf-compatible repositories.
 

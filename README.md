@@ -68,7 +68,7 @@ python3 /path/to/scientific_writing_agent/scripts/scientific_writing_agent.py up
 python3 /path/to/scientific_writing_agent/scripts/scientific_writing_agent.py doctor --repo-root /path/to/paper
 ```
 
-Updates replace reusable workflows and regenerate Claude/Codex adapters, preserving
+Updates replace reusable workflows and regenerate Claude Code adapters, preserving
 existing context and root policies. Review local workflow edits before updating.
 Supporting LaTeX scripts update only if unmodified since installation; modified or
 unowned collisions are preserved with warnings for manual merging. The
@@ -199,15 +199,14 @@ the latter is not presented as independent review.
   context/             Manuscript-specific context and guardrails
   latex-safe-editing.md Protected constructs and editing rules
 .claude/               Generated Claude adapters and harness settings
-.codex/                Generated Codex adapters and harness settings
 scripts/               Installer and supporting LaTeX tools
 tests/                 Automated checks
 ```
 
 The canonical instructions live in `.agents/`. Harness adapters are generated
 copies, not independent workflows. Adapters use real files for Overleaf
-portability. Pi and current Codex discover `.agents/skills/` directly; no Pi skill
-mirror is needed. Keep harness-specific settings in the appropriate harness
+portability. Pi and current Codex discover `.agents/skills/` directly; neither needs a skill
+mirror. Keep harness-specific settings in the appropriate harness
 directory rather than duplicating workflow instructions.
 
 ## Advanced: LaTeX tools

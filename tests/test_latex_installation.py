@@ -28,10 +28,11 @@ class LatexInstallationTests(unittest.TestCase):
         for name in self.installer.SUPPORT_SCRIPTS:
             self.assertEqual((root / 'scripts' / name).read_bytes(), (ROOT / 'scripts' / name).read_bytes())
             self.assertEqual(subprocess.run([sys.executable, str(root / 'scripts' / name), '--help'], capture_output=True).returncode, 0)
-        for prefix in ('.agents', '.claude', '.codex'):
+        for prefix in ('.agents', '.claude'):
             for relative in ('latex-structure-audit/SKILL.md', 'latex-structure-audit/references/checklist.md', 'pdf-layout-review/SKILL.md'):
                 self.assertEqual((root / prefix / 'skills' / relative).read_bytes(), (ROOT / '.agents/skills' / relative).read_bytes())
         self.assertFalse((root / '.pi/skills').exists())
+        self.assertFalse((root / '.codex').exists())
 
     def test_install_update_preserve_context_policy_and_modified_scripts(self):
         with tempfile.TemporaryDirectory() as tmp, redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):

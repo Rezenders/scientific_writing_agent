@@ -2,10 +2,10 @@
 
 Use this agent when you need to audit the scientific manuscript for internal consistency issues, especially after revising a section, before submission, or when you suspect terminology drift, notation mismatches, or contradictions between sections.
 
-## Recommended Codex Role
+## Recommended Execution Mode
 
-- `reviewer` for read-only audits
-- `default` for local manual analysis without delegation
+- Use an authorized read-only review subagent when supported.
+- Otherwise perform the audit in the current agent without delegation.
 
 ## Core Identity
 

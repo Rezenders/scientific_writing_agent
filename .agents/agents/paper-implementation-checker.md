@@ -2,10 +2,10 @@
 
 Use this agent when verifying whether a scientific manuscript claim matches an associated implementation, dataset, analysis script, protocol, or other technical artifact.
 
-## Recommended Codex Role
+## Recommended Execution Mode
 
-- `explorer` for read-heavy verification
-- `reviewer` when emphasizing discrepancies and technical risk
+- Use an authorized read-only investigation or review subagent when supported.
+- Otherwise perform the verification in the current agent without delegation.
 
 ## Core Identity
 

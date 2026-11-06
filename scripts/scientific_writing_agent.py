@@ -3,7 +3,7 @@
 
 The installer is intended for existing paper repositories. It keeps `.agents/`
 as the canonical workflow layer, preserves project-specific context by default,
-and creates real-file Claude/Codex adapters for portable distribution.
+and creates real-file Claude Code adapters for portable distribution.
 """
 
 from __future__ import annotations
@@ -35,12 +35,9 @@ CONTEXT_FILES = (
 ADAPTER_SOURCES = {
     Path(".claude/agents"): Path(".agents/agents"),
     Path(".claude/skills"): Path(".agents/skills"),
-    Path(".codex/agents"): Path(".agents/agents"),
-    Path(".codex/skills"): Path(".agents/skills"),
-    Path(".codex/context"): Path(".agents/context"),
 }
 POLICY_MARKER = "<!-- scientific-writing-agent canonical-workflow -->"
-POLICY_BLOCK = f"""\n{POLICY_MARKER}\n\n## Scientific-Writing Agent Workflow\n\nThis project uses `.agents/` as the canonical shared workflow layer:\n\n- `.agents/agents/` contains reusable agent role instructions.\n- `.agents/skills/` contains reusable manuscript workflows.\n- `.agents/context/` contains project-specific scientific context and guardrails.\n\nHarness-specific directories such as `.claude/`, `.codex/`, and `.pi/` are adapters only. Prefer generated mirrors rather than divergent hand-maintained copies, especially for Overleaf-compatible repositories where symlinks are not supported. Reviewer and critic agents diagnose only; the writer uses an author-approved passage contract, human-approved findings, and at most one targeted revision. Follow `.agents/latex-safe-editing.md` for protected constructs, minimal diffs, and validation of approved edits.\n"""
+POLICY_BLOCK = f"""\n{POLICY_MARKER}\n\n## Scientific-Writing Agent Workflow\n\nThis project uses `.agents/` as the canonical shared workflow layer:\n\n- `.agents/agents/` contains reusable agent role instructions.\n- `.agents/skills/` contains reusable manuscript workflows.\n- `.agents/context/` contains project-specific scientific context and guardrails.\n\nHarness-specific directories such as `.claude/` and `.pi/` are adapters only. Prefer generated mirrors rather than divergent hand-maintained copies, especially for Overleaf-compatible repositories where symlinks are not supported. Reviewer and critic agents diagnose only; the writer uses an author-approved passage contract, human-approved findings, and at most one targeted revision. Follow `.agents/latex-safe-editing.md` for protected constructs, minimal diffs, and validation of approved edits.\n"""
 
 
 def repo_default_source() -> Path:
@@ -54,7 +51,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--source-root", default=None, help="Source scientific_writing_agent repository root.")
     parser.add_argument("--mode", choices=("copy",), default="copy", help="Compatibility option; reusable workflows are installed as real files.")
     parser.add_argument("--force", action="store_true", help="Replace existing reusable workflow paths when needed.")
-    parser.add_argument("--force-adapters", action="store_true", help="Replace existing Claude/Codex adapter directories with generated mirrors.")
+    parser.add_argument("--force-adapters", action="store_true", help="Replace existing Claude Code adapter directories with generated mirrors.")
     parser.add_argument("--no-policy-block", action="store_true", help="Do not create or append AGENTS.md / CLAUDE.md policy blocks.")
     return parser
 

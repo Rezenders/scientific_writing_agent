@@ -7,7 +7,7 @@ This repository keeps reusable scientific-writing workflows in `.agents/` so the
 - `.agents/agents/` contains reusable diagnostic and drafting agent instructions.
 - `.agents/skills/` contains task workflows.
 - `.agents/context/` contains project-specific scientific context, templates, and guardrails.
-- Harness-specific directories such as `.claude/`, `.codex/`, and `.pi/` are adapters only. They should be generated mirrors or small configuration layers, not independent workflow forks. Avoid symlinks in Overleaf-compatible repositories.
+- Harness-specific directories such as `.claude/` and `.pi/` are adapters only. They should be generated mirrors or small configuration layers, not independent workflow forks. Avoid symlinks in Overleaf-compatible repositories.
 
 Avoid duplicated divergent definitions. When workflow policy changes, update `.agents/` first and regenerate harness adapters.
 
@@ -26,8 +26,7 @@ Avoid duplicated divergent definitions. When workflow policy changes, update `.a
   mirror is needed. Use `/skill:paper-build`, `/skill:latex-structure-audit`, or
   `/skill:pdf-layout-review`; `/reload` refreshes changed skills. Verify local
   discovery if using an older Pi version or restricted resource settings.
-- Current Codex discovers `.agents/skills/` directly. The `.codex/` mirrors are
-  retained for compatibility, not as a separate source of instructions.
+- Current Codex discovers `.agents/skills/` directly; no skill mirror is needed.
 - Claude Code uses generated `.claude/skills/` directories; invoke `/paper-build`,
   `/latex-structure-audit`, or `/pdf-layout-review`. The installer generates
   these project skills. Preserve existing harness and LSP settings.

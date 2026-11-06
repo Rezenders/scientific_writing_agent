@@ -36,8 +36,7 @@ class ScientificWritingAgentInstallerTests(unittest.TestCase):
             self.assertFalse((root / ".agents" / "agents").is_symlink())
             self.assertTrue((root / ".agents" / "skills").is_dir())
             self.assertFalse((root / ".agents" / "skills").is_symlink())
-            self.assertTrue((root / ".codex" / "context").is_dir())
-            self.assertFalse((root / ".codex" / "context").is_symlink())
+            self.assertFalse((root / ".codex").exists())
             self.assertTrue((root / ".agents" / "context" / "paper-model.md").is_file())
             agents_text = (root / "AGENTS.md").read_text(encoding="utf-8")
             self.assertIn("# Existing Policy", agents_text)
@@ -63,17 +62,18 @@ class ScientificWritingAgentInstallerTests(unittest.TestCase):
             self.assertEqual(code, 0)
             self.assertEqual((context / "paper-model.md").read_text(encoding="utf-8"), "custom")
             self.assertEqual((root / "AGENTS.md").read_text(encoding="utf-8"), "# Existing\n")
+            self.assertFalse((root / ".codex").exists())
 
     def test_update_removes_retired_skill_from_canonical_and_adapters(self):
         module = load_module()
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            for prefix in ('.agents', '.claude', '.codex'):
+            for prefix in ('.agents', '.claude'):
                 retired = root / prefix / 'skills/bootstrap-memory'
                 retired.mkdir(parents=True)
                 (retired / 'SKILL.md').write_text('retired')
             self.assertEqual(module.main(['update', '--repo-root', tmp]), 0)
-            for prefix in ('.agents', '.claude', '.codex'):
+            for prefix in ('.agents', '.claude'):
                 self.assertFalse((root / prefix / 'skills/bootstrap-memory').exists())
 
     def test_doctor_reports_clean_install(self):

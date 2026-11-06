@@ -25,7 +25,7 @@ class GrammarInstallationTests(unittest.TestCase):
     def assert_resources(self, root):
         for name in ('SKILL.md', 'references/grammatical-patterns.md'):
             expected = (ROOT / SKILL / name).read_bytes()
-            for prefix in ('.agents', '.claude', '.codex'):
+            for prefix in ('.agents', '.claude'):
                 actual = root / prefix / 'skills/scientific-grammar-review' / name
                 self.assertTrue(actual.is_file())
                 self.assertFalse(actual.is_symlink())
@@ -46,7 +46,7 @@ class GrammarInstallationTests(unittest.TestCase):
                 self.assert_resources(root)
                 self.assertEqual((root / PREF).read_text(), 'Semicolons: avoid.\n')
             self.assertEqual((root / 'AGENTS.md').read_text().count(self.installer.POLICY_MARKER), 1)
-            self.assertEqual((root / '.codex/context/style-preferences.md').read_text(), 'Semicolons: avoid.\n')
+            self.assertFalse((root / '.codex').exists())
             self.assertEqual(self.installer.main(['doctor', '--repo-root', str(root)]), 0)
 
     def test_update_seeds_preferences_in_older_installation(self):
